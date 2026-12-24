@@ -4,10 +4,10 @@ Mặt đồng hồ cho Xiaomi Smart Band 10/11 (212×520). Đọc hết file nà
 
 ## Dựng môi trường và build
 
-Cần Node.js 22+ và Python 3. Chạy một lần để lấy toolkit (đúng commit đã dùng):
+Cần Node.js 22+ và Python 3. Chạy một lần để lấy toolkit (đúng commit đã dùng). Lấy từ bản fork để không phụ thuộc repo gốc [utsabfdahal/band10-toolkit](https://github.com/utsabfdahal/band10-toolkit):
 
 ```bash
-git clone https://github.com/utsabfdahal/band10-toolkit ../band10-toolkit
+git clone https://github.com/carterariane20/band10-toolkit ../band10-toolkit
 git -C ../band10-toolkit checkout 015545f7cacfe8904812da438b950933e3937b9a
 npm --prefix ../band10-toolkit install --ignore-scripts
 ```
