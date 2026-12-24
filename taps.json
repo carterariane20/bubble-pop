@@ -1,0 +1,4 @@
+[
+  { "app": "heartrate", "code": "01005310", "x": 30, "y": 416, "width": 78, "height": 36 },
+  { "app": "calendar", "code": "01005304", "x": 36, "y": 36, "width": 140, "height": 56 }
+]
