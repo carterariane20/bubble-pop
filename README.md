@@ -38,6 +38,8 @@ Tình trạng thử nghiệm: đổi màu và vùng bấm đã chạy trên Mi B
 
 ### Build từ mã nguồn
 
+Làm tiếp dự án: xem [CLAUDE.md](CLAUDE.md) (quy tắc thiết kế, quy tắc code, định dạng file, lỗi đã gặp).
+
 Cần Node.js 22 trở lên, Python 3 và [band10-toolkit](https://github.com/utsabfdahal/band10-toolkit).
 
 ```bash
@@ -103,6 +105,8 @@ Testing status: color switching and tap zones worked on a Mi Band 10 with an ear
 4. To change color, long-press the watch face on the band, open customization and pick a color.
 
 ### Build from source
+
+To keep developing, read [CLAUDE.md](CLAUDE.md) (in Vietnamese): design and code rules, file format, known pitfalls.
 
 Requires Node.js 22 or later, Python 3 and [band10-toolkit](https://github.com/utsabfdahal/band10-toolkit).
 
