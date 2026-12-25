@@ -1,6 +1,7 @@
 # Build mặt "bubble pop" (theme hồng, xanh, cam; có AOD) cho Mi Band 10.
 # Chạy: python3 gen.py <thư mục band10-toolkit> <thư mục tạm>
 import json
+import math
 import shutil
 import subprocess
 import sys
@@ -12,8 +13,12 @@ TOOLKIT, WORK = Path(sys.argv[1]).resolve(), Path(sys.argv[2]).resolve()
 HERE = Path(__file__).resolve().parent
 TSX = TOOLKIT / 'node_modules/.bin/tsx'
 
-WHITE, MUTED = '#F4EFE6', '#8C93A3'
+WHITE = '#F4EFE6'
 AOD_DIM = 0.55
+LOW_BATTERY = 20  # dưới mức này nan pin đổi sang màu tim
+# Hàng chỉ số: tim và số pin cách hai mép bằng nhau (34px)
+STAT_WIDTH = 15  # bề ngang một chữ số
+HEART_X, BATTERY_RIGHT = 33, 179
 CHARS = '0123456789'
 BUILD_ID = '261224017'  # ID tạm, merge.mts ghi ID thật
 # digits[1] cũng là màu chữ thứ trong tuần
@@ -128,29 +133,35 @@ def date_widgets(face, prefix, color, cell_width, size):
     ]
 
 
-def battery_icon(face, percent):
-    body = (f'<rect x="2" y="2" width="24" height="15" rx="4" fill="none" stroke="{MUTED}" stroke-width="2"/>'
-            f'<rect x="27" y="6" width="3" height="7" rx="1" fill="{MUTED}"/>')
-    if percent:
-        body += f'<rect x="5" y="5" width="{max(3, round(18 * percent / 100))}" height="9" rx="1.5" fill="{MUTED}"/>'
-    return face.svg(f'battery/{percent}', 32, 20, body)
+def battery_icon(face, percent, low_color):
+    # nan quạt: 100% là hình tròn, quét theo chiều kim đồng hồ từ 12 giờ
+    # số pin căn phải nên nan nằm lệch theo số chữ số, để luôn sát số
+    color = low_color if percent < LOW_BATTERY else WHITE
+    cx = 12 + (3 - len(str(percent))) * STAT_WIDTH
+    body = ''
+    if percent == 100:
+        body = f'<circle cx="{cx}" cy="12" r="11" fill="{color}"/>'
+    elif percent:
+        angle = math.radians(percent * 3.6)
+        x, y = cx + 11 * math.sin(angle), 12 - 11 * math.cos(angle)
+        body = f'<path d="M{cx} 12 V1 A11 11 0 {int(percent > 50)} 1 {x:.2f} {y:.2f} Z" fill="{color}"/>'
+    return face.svg(f'battery/{percent}', 24 + 2 * STAT_WIDTH, 24, body)
 
 
 def normal_widgets(face, theme):
-    face.digit_set('stat', 15, 24, 19, 22, WHITE)
-    face.digit_set('batt', 12, 19, 15, 17, WHITE)
+    face.digit_set('stat', STAT_WIDTH, 24, 19, 22, WHITE)
     heart = face.svg('heart', 30, 26, f'<path transform="translate(3 0)" d="M11 25 C-8 13 -3 1 5 1 C8 1 10 3 11 5 C12 3 14 1 17 1 C25 1 30 13 11 25Z" fill="{theme["heart"]}"/>')
-    battery_levels = [dict(value=percent, asset=battery_icon(face, percent)) for percent in range(0, 101, 5)]
+    battery_levels = [dict(value=percent, asset=battery_icon(face, percent, theme['heart'])) for percent in range(0, 101, 5)]
     return [
         *face.time_digits('', theme['digits'], is_aod=False),
         face.weekday('weekday', 21, theme['digits'][1]),
         *date_widgets(face, '', WHITE, 16, 23),
-        image('heart', heart, 33, 421),
-        number('heart-rate', 'heartRate', 'stat', 3, 62, 422),
-        dict(id='battery-icon', type='image-list', source='battery', fallback='floor', items=battery_levels, x=112, y=423),
-        number('battery', 'battery', 'batt', 3, 147, 424),
+        image('heart', heart, HEART_X, 421),
+        number('heart-rate', 'heartRate', 'stat', 3, HEART_X + 29, 422),
+        dict(id='battery-icon', type='image-list', source='battery', fallback='floor', items=battery_levels, x=BATTERY_RIGHT - 3 * STAT_WIDTH - 26, y=422),
+        number('battery', 'battery', 'stat', 3, BATTERY_RIGHT, 422, 'right'),
         number('steps', 'steps', 'stat', 5, 106, 456, 'center'),
-        image('steps-label', face.label('steps-label', 60, 20, 15, 'bước', 14, MUTED, weight=600), 76, 478),
+        image('steps-label', face.label('steps-label', 60, 20, 15, 'bước', 14, WHITE, weight=600), 76, 478),
         *tap_areas(face),
     ]
 

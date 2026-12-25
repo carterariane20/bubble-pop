@@ -147,4 +147,16 @@ for (const [mode, { widgets }] of Object.entries({ normal, aod }) as [string, an
   }
 }
 assert.deepEqual([...outside], [], 'số hoặc hình lẹm viền màn hình')
+
+// Nan pin lúc 100 lấn sang trái nhiều nhất, không được đè số nhịp tim 3 chữ số
+const findWidget = (id: string) => normal.widgets.find((widget: any) => widget.id === id)
+const inkColumns = async (file: string) => (await ink(path.join(project, file))).points.map(([x]) => x)
+const heartRate = findWidget('heart-rate')
+const batteryIcon = findWidget('battery-icon')
+const { digits } = assets.digitSets[heartRate.digitSet]
+const { width: digitWidth } = await ink(path.join(project, digits[0]))
+const digitColumns = (await Promise.all<number[]>(digits.map(inkColumns))).flat()
+const heartRight = heartRate.x + 2 * digitWidth + Math.max(...digitColumns)
+const pieLeft = batteryIcon.x + Math.min(...await inkColumns(batteryIcon.items.at(-1).asset))
+assert.ok(heartRight < pieLeft, 'nan pin đè số nhịp tim')
 console.log('PASS')

@@ -170,7 +170,7 @@ top.writeUInt32LE(COLORS.length, 0x18)
 top.writeUInt16LE(faces.length, 0x1c)
 top.writeUInt16LE(LAYOUT_FLAGS, 0x1e)
 top.writeUInt32LE(faces[0].header.readUInt32LE(PREVIEW_FIELD), 0x20)
-top.fill(0, 0x28, 0x31).write('261224041', 0x28, 'ascii')
+top.fill(0, 0x28, 0x31).write('261225042', 0x28, 'ascii')
 top.fill(0, 0x68, MAIN_HEADER).write('bubble pop', 0x68, 'utf8')
 
 const output = Buffer.concat([top, words(COLORS), ...headers, ...body])
