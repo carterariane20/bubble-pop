@@ -4,7 +4,7 @@ Mặt đồng hồ cho Xiaomi Smart Band 10/11 (212×520). Đọc hết file nà
 
 ## Dựng môi trường và build
 
-Cần Node.js 22+ và Python 3. Chạy một lần để lấy toolkit (đúng commit đã dùng). Lấy từ bản fork để không phụ thuộc repo gốc [utsabfdahal/band10-toolkit](https://github.com/utsabfdahal/band10-toolkit):
+Cần Node.js 22+. Chạy một lần để lấy toolkit (đúng commit đã dùng). Lấy từ bản fork để không phụ thuộc repo gốc [utsabfdahal/band10-toolkit](https://github.com/utsabfdahal/band10-toolkit):
 
 ```bash
 git clone https://github.com/carterariane20/band10-toolkit ../band10-toolkit
@@ -17,7 +17,7 @@ Dùng `npm install`; `npm ci` fail vì lockfile của toolkit không khớp.
 Mỗi lần build, chạy đủ 4 lệnh theo thứ tự trong thư mục dự án:
 
 ```bash
-python3 gen.py ../band10-toolkit build
+../band10-toolkit/node_modules/.bin/tsx gen.mts ../band10-toolkit build
 ../band10-toolkit/node_modules/.bin/tsx merge.mts build
 ../band10-toolkit/node_modules/.bin/tsx check.mts ../band10-toolkit build
 ../band10-toolkit/node_modules/.bin/tsx render.mts ../band10-toolkit build
@@ -45,7 +45,9 @@ Chưa có lint, coverage và CI.
 - Số kiểu bong bóng: mập, nghiêng, đè nhẹ lên nhau, mỗi vị trí một màu.
 - Giờ phút to hết mức: `SCALE_X = 1.22`, `SCALE_Y = 1.4`, cách mép ngang 2px, nằm trong y 100–414.
 - AOD theo cùng bố cục và cỡ số, chỉ viền, dùng chung cho mọi màu.
-- Pin: icon đầy đúng mức (nấc 5%), số không kèm `%`, thẳng hàng với icon.
+- Pin: icon nan quạt đúng mức (nấc 5%, 100% là hình tròn), dưới 20% đổi sang màu tim. Số cùng font, cỡ, màu với nhịp tim, không kèm `%`.
+- Chữ "bước" cùng màu số nhịp tim.
+- Tim và số pin cách hai mép bằng nhau (34px). Rộng hơn thì nan đè số nhịp tim 3 chữ số khi pin 100.
 - Thêm theme mới là thêm màu, giữ nguyên các màu cũ. Tất cả nằm trong một file `.bin`.
 - Vùng bấm chỉ có ở icon tim và thứ/ngày. Không đặt ở số bước.
 - Không nét nào được lẹm viền màn viên thuốc, kể cả số dài nhất (nhịp tim 3 số, pin 100, bước 5 số).
@@ -86,7 +88,7 @@ Vùng bấm: bản ghi loại 9 dài 56 byte (tên app @0, mã @40, tham chiếu
 | File nặng gấp đôi (1,9 MB thay vì 0,87 MB) | Ảnh có hơn 256 màu bị lưu 4 byte/pixel. Xuất PNG bảng màu (`digits.mts`); `check.mts` chặn lỗi này |
 | Icon pin trông gần hết khi còn 49% | Quá ít mức icon. Dùng nấc 5% |
 | Viền AOD nhìn xuyên qua nhau | Đừng giảm opacity; làm tối màu nét và giữ fill đen |
-| Chữ tiếng Việt lỗi dấu | Dùng Inter của toolkit, đổi thành path (`textpath.mts`) |
+| Chữ tiếng Việt lỗi dấu | Dùng Inter của toolkit, đổi thành path (`textPath` trong `gen.mts`) |
 | Số hoặc tim bị cụt mép | Nới khung ảnh; test cắt mép trong `check.mts` sẽ bắt |
 
 ## Tham khảo

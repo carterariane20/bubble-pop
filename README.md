@@ -6,7 +6,7 @@ Mặt đồng hồ số bong bóng cho Xiaomi Smart Band 10 và 11 · A bubble-d
 
 ![Ba màu hồng, xanh, cam và màn AOD — three colors (pink, blue, orange) and the always-on screen](final-preview.png)
 
-*Ảnh dựng từ mã nguồn, không phải ảnh chụp trên vòng · Rendered from source, not photographed on a band.*
+*Ảnh dựng từ mã nguồn, không phải ảnh chụp trên vòng; pin lần lượt 100, 49, 15 · Rendered from source, not photographed on a band; battery at 100, 49 and 15.*
 
 **[Tải / Download `bubble-pop.bin`](bubble-pop.bin)**
 
@@ -20,7 +20,8 @@ Mặt đồng hồ số bong bóng cho Xiaomi Smart Band 10 và 11 · A bubble-d
 - **3 màu trong một file:** hồng, xanh, cam. Đổi ngay trên vòng.
 - **Màn luôn bật (AOD):** viền trắng ngà trên nền đen, dùng chung cho cả 3 màu.
 - **Tiếng Việt, chữ thường:** thứ trong tuần và ngày·tháng.
-- **Chỉ số:** nhịp tim, pin (icon đầy theo từng nấc 5%), số bước.
+- **Chỉ số:** nhịp tim, pin, số bước, cùng một màu trắng ngà.
+- **Pin dạng nan quạt:** 100% là hình tròn đầy, 50% là nửa hình, theo từng nấc 5%. Dưới 20% nan đổi sang màu đỏ của icon tim.
 - **Vùng bấm:** bấm icon tim để đo nhịp tim, bấm vào thứ/ngày để mở lịch.
 
 ### Thiết bị
@@ -40,7 +41,7 @@ Tình trạng thử nghiệm: đổi màu và vùng bấm đã chạy trên Mi B
 
 Làm tiếp dự án: xem [CLAUDE.md](CLAUDE.md) (quy tắc thiết kế, quy tắc code, định dạng file, lỗi đã gặp).
 
-Cần Node.js 22 trở lên, Python 3 và [band10-toolkit](https://github.com/utsabfdahal/band10-toolkit).
+Cần Node.js 22 trở lên và [band10-toolkit](https://github.com/utsabfdahal/band10-toolkit).
 
 ```bash
 git clone https://github.com/carterariane20/band10-toolkit ../band10-toolkit
@@ -51,7 +52,7 @@ npm --prefix ../band10-toolkit install --ignore-scripts
 Chạy trong thư mục dự án này:
 
 ```bash
-python3 gen.py ../band10-toolkit build                                  # tạo 3 project một màu
+../band10-toolkit/node_modules/.bin/tsx gen.mts ../band10-toolkit build    # tạo 3 project một màu
 ../band10-toolkit/node_modules/.bin/tsx merge.mts build                 # gộp thành bubble-pop.bin
 ../band10-toolkit/node_modules/.bin/tsx check.mts ../band10-toolkit build   # test, in PASS
 ../band10-toolkit/node_modules/.bin/tsx render.mts ../band10-toolkit build  # vẽ lại final-preview.png
@@ -61,10 +62,10 @@ python3 gen.py ../band10-toolkit build                                  # tạo 
 
 | File | Nhiệm vụ |
 |---|---|
-| `gen.py` | Bố cục, màu sắc; tạo project cho từng màu |
-| `glyphs.py` | Đường nét của các chữ số bong bóng |
+| `gen.mts` | Bố cục; tạo project cho từng màu |
+| `themes.mts` | Màu của từng theme |
+| `glyphs.mts` | Đường nét của các chữ số bong bóng |
 | `digits.mts` | Vẽ số giờ phút thành ảnh PNG bảng màu |
-| `textpath.mts` | Đổi chữ thành path (đủ dấu tiếng Việt) |
 | `merge.mts` | Gộp các màu vào một file, thêm vùng bấm |
 | `taps.json` | Vị trí vùng bấm và app được mở |
 | `check.mts` | Test: đủ màu, đúng vùng bấm, không lẹm viền, ảnh dùng bảng màu |
@@ -72,8 +73,8 @@ python3 gen.py ../band10-toolkit build                                  # tạo 
 
 ### Tùy chỉnh
 
-- Thêm màu: thêm một mục vào `THEMES` trong `gen.py` và `merge.mts`, cập nhật danh sách `THEMES` trong `check.mts` và `render.mts`.
-- Cỡ số: `SCALE_X`, `SCALE_Y` trong `gen.py`.
+- Thêm màu: thêm một mục vào `THEMES` trong `themes.mts`.
+- Cỡ số: `SCALE_X`, `SCALE_Y` trong `gen.mts`.
 - Vùng bấm: `taps.json` (đổi thì cập nhật cả giá trị mong đợi trong `check.mts`).
 
 ---
@@ -86,7 +87,8 @@ python3 gen.py ../band10-toolkit build                                  # tạo 
 - **Three colors in one file:** pink, blue and orange, switchable on the band.
 - **Always-on display:** ivory outlines on black, shared by all three colors.
 - **Vietnamese lowercase labels:** weekday, plus day·month.
-- **Stats:** heart rate, battery (icon fills in 5% steps) and steps.
+- **Stats:** heart rate, battery and steps, all in the same ivory.
+- **Pie-shaped battery:** a full circle at 100%, a half circle at 50%, in 5% steps. Below 20% it turns the red of the heart icon.
 - **Tap zones:** tap the heart icon to open heart rate, tap the weekday/date to open the calendar.
 
 The on-screen words are in Vietnamese: the weekday names and "bước" (steps).
@@ -108,7 +110,7 @@ Testing status: color switching and tap zones worked on a Mi Band 10 with an ear
 
 To keep developing, read [CLAUDE.md](CLAUDE.md) (in Vietnamese): design and code rules, file format, known pitfalls.
 
-Requires Node.js 22 or later, Python 3 and [band10-toolkit](https://github.com/utsabfdahal/band10-toolkit).
+Requires Node.js 22 or later and [band10-toolkit](https://github.com/utsabfdahal/band10-toolkit).
 
 ```bash
 git clone https://github.com/carterariane20/band10-toolkit ../band10-toolkit
@@ -119,7 +121,7 @@ npm --prefix ../band10-toolkit install --ignore-scripts
 Run inside this project folder:
 
 ```bash
-python3 gen.py ../band10-toolkit build                                  # one project per color
+../band10-toolkit/node_modules/.bin/tsx gen.mts ../band10-toolkit build    # one project per color
 ../band10-toolkit/node_modules/.bin/tsx merge.mts build                 # merge into bubble-pop.bin
 ../band10-toolkit/node_modules/.bin/tsx check.mts ../band10-toolkit build   # tests, prints PASS
 ../band10-toolkit/node_modules/.bin/tsx render.mts ../band10-toolkit build  # redraw final-preview.png
@@ -129,10 +131,10 @@ python3 gen.py ../band10-toolkit build                                  # one pr
 
 | File | Purpose |
 |---|---|
-| `gen.py` | Layout and colors; creates one project per color |
-| `glyphs.py` | Bubble digit paths |
+| `gen.mts` | Layout; creates one project per color |
+| `themes.mts` | Theme colors |
+| `glyphs.mts` | Bubble digit paths |
 | `digits.mts` | Renders the time digits as palette PNGs |
-| `textpath.mts` | Turns text into paths (full Vietnamese diacritics) |
 | `merge.mts` | Merges the colors into one file and adds tap zones |
 | `taps.json` | Tap zone positions and target apps |
 | `check.mts` | Tests: colors, tap zones, nothing clipped by the pill edge, palette images |
