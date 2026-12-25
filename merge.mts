@@ -1,9 +1,11 @@
 // Gộp các file .bin một màu thành 1 mặt đổi được màu + AOD dùng chung
-// Chạy sau gen.py: tsx merge.mts <thư mục tạm>
+// Chạy sau gen.mts: tsx merge.mts <thư mục tạm>
 // Bố cục đọc từ một mặt Band 10 đổi màu được: bảng màu sau header chính, mỗi ảnh có một
 // định nghĩa cho từng màu (byte +2 = thứ tự màu << 3), khối tên của mặt chính liệt kê các màu.
 import { readFileSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
+
+import { THEMES } from './themes.mts'
 
 const MAIN_HEADER = 0xa8
 const FACE_HEADER = 0x58
@@ -23,9 +25,8 @@ const ELEMENT_SIZE = 16 // tham chiếu @0, x @4, y @6
 const NUMBER_CLASS = 0x10 // 4 bit cao ở byte 3 của widget
 const LAYOUT_FLAGS = 6 // tại 0x1E, giống file mẫu
 const COLOR_SHIFT = 3
-// màu hiện trong bảng chọn, theo thứ tự; theme đầu là mặc định
-const THEMES = { hong: 0xff72b6, xanh: 0x1f6bff, cam: 0xff7a1a }
-const COLORS = Object.values(THEMES)
+// màu hiện trong bảng chọn
+const COLORS = Object.values(THEMES).map(({ digits }) => parseInt(digits[0].slice(1), 16))
 
 const work = path.resolve(process.argv[2])
 const [first, ...others] = Object.keys(THEMES).map((theme) => readFileSync(path.join(work, theme, `dist/bubble-pop-${theme}.bin`)))

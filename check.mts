@@ -1,9 +1,11 @@
-// Test bubble-pop.bin và ảnh asset. Chạy sau gen.py + merge.mts:
+// Test bubble-pop.bin và ảnh asset. Chạy sau gen.mts + merge.mts:
 //   tsx check.mts <thư mục band10-toolkit> <thư mục tạm> [file mẫu đổi màu được]
 import assert from 'node:assert/strict'
 import { readdirSync, readFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import path from 'node:path'
+
+import { THEMES } from './themes.mts'
 
 const [toolkit, work] = process.argv.slice(2, 4).map((dir) => path.resolve(dir))
 const sample = process.argv[4]
@@ -60,15 +62,15 @@ if (sample) {
 }
 
 const merged = read(path.join(import.meta.dirname, 'bubble-pop.bin'))
-const THEMES = ['hong', 'xanh', 'cam']
-const sources = THEMES.map((theme) => read(path.join(work, theme, `dist/bubble-pop-${theme}.bin`), false))
+const themeNames = Object.keys(THEMES)
+const sources = themeNames.map((theme) => read(path.join(work, theme, `dist/bubble-pop-${theme}.bin`), false))
 
-assert.equal(merged.colors, THEMES.length)
-assert.deepEqual(merged.faces.map((face) => face.flags), [THEMES.length << 2, 1])
-for (const [color, theme] of THEMES.entries()) {
+assert.equal(merged.colors, themeNames.length)
+assert.deepEqual(merged.faces.map((face) => face.flags), [themeNames.length << 2, 1])
+for (const [color, theme] of themeNames.entries()) {
   assert.deepEqual(images(merged.faces[0], color), images(sources[color].faces[0], 0), `màu ${theme} sai`)
 }
-assert.equal(new Set(THEMES.map((_, color) => JSON.stringify(images(merged.faces[0], color)))).size, THEMES.length)
+assert.equal(new Set(themeNames.map((_, color) => JSON.stringify(images(merged.faces[0], color)))).size, themeNames.length)
 assert.deepEqual(images(merged.faces[1], 0), images(sources[0].faces[1], 0), 'AOD sai')
 
 // Mỗi vùng bấm: element trỏ tới lệnh, lệnh có đúng mã app và một ảnh trong suốt đúng cỡ
@@ -104,7 +106,7 @@ function ink(file: string) {
 
 // Ảnh có nét chạm mép khung nghĩa là hình bị cắt
 const clipped: string[] = []
-for (const theme of THEMES) {
+for (const theme of themeNames) {
   for (const folder of ['assets-normal', 'assets-aod']) {
     const directory = path.join(work, theme, 'build', folder)
     for (const name of readdirSync(directory)) {
@@ -121,7 +123,7 @@ assert.deepEqual(clipped, [], 'có ảnh bị cắt mép')
 const isOutside = (x: number, y: number) => Math.hypot(x + 0.5 - 106, y + 0.5 - Math.min(Math.max(y + 0.5, 106), 414)) > 105
 
 const outside = new Set<string>()
-const project = path.join(work, THEMES[0])
+const project = path.join(work, themeNames[0])
 const { assets, normal, aod } = JSON.parse(readFileSync(path.join(project, 'layout.json'), 'utf8'))
 for (const [mode, { widgets }] of Object.entries({ normal, aod }) as [string, any][]) {
   for (const widget of widgets) {
